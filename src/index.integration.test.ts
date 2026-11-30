@@ -9,6 +9,7 @@ const { Pool } = pg;
 
 const pool = new Pool({
   connectionString:
+    process.env.DATABASE_URL ??
     "postgres://ci_user:ci_pass@localhost:5434/app_test",
 });
 
@@ -26,9 +27,11 @@ before(async () => {
 });
 
 after(async () => {
-  await new Promise<void>((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
-  });
+  if (server) {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
   await pool.end();
 });
 
