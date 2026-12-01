@@ -20,7 +20,7 @@ FROM base AS runtime
 ENV NODE_ENV=production
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --prod --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 COPY --from=build /app/dist ./dist
 
