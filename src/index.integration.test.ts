@@ -39,7 +39,7 @@ test("health endpoint responds successfully", async () => {
   const response = await fetch(`${baseUrl}/api/health`);
 
   assert.equal(response.status, 200);
-  assert.equal(await response.text(), "Healthy");
+  assert.equal(await response.text(), "Your Server Is Healthy");
 });
 
 test("students endpoint reads seeded data from PostgreSQL", async () => {

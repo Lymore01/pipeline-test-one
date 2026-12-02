@@ -26,7 +26,7 @@ export function createApp(pool: pg.Pool) {
   });
 
   app.get("/api/health", (_req, res) => {
-    res.status(200).send("Healthy");
+    res.status(200).send("Your Server Is Healthy");
   });
 
   return app;

@@ -95,11 +95,32 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - name: Trigger Staging Deploy
-        run: echo "Deploy ${{ needs.build-and-scan.outputs.image_tag }} to staging"
-      - name: Smoke Check Staging Health Endpoint
+      - name: Deploy image to Render staging
+        env:
+          RENDER_STAGING_DEPLOY_HOOK_URL: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK_URL }}
+          IMAGE_URL: ${{ needs.build-and-scan.outputs.image_tag }}
         run: |
-          curl --fail --retry 5 --retry-delay 5 https://httpbin.org/status/200
+          if [ -z "$RENDER_STAGING_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Missing RENDER_STAGING_DEPLOY_HOOK_URL environment secret"
+            exit 1
+          fi
+          if [ -z "$IMAGE_URL" ]; then
+            echo "::error::No image tag was produced"
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --get \
+            --data-urlencode "imgURL=$IMAGE_URL" \
+            "$RENDER_STAGING_DEPLOY_HOOK_URL"
+      - name: Smoke Check Staging Health Endpoint
+        env:
+          RENDER_STAGING_URL: ${{ vars.RENDER_STAGING_URL }}
+        run: |
+          if [ -z "$RENDER_STAGING_URL" ]; then
+            echo "::error::Missing RENDER_STAGING_URL environment variable"
+            exit 1
+          fi
+          curl --fail --retry 12 --retry-delay 10 --retry-connrefused \
+            "${RENDER_STAGING_URL%/}/api/health"
 
   deploy-production:
     needs: [build-and-scan, deploy-staging]
