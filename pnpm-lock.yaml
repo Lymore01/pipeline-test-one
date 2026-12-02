@@ -183,6 +183,7 @@ settings:
 
 overrides:
   minimatch: 11.0.1
+  cross-spawn: ^7.1.0
 
 importers:
 
