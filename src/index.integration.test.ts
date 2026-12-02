@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { type AddressInfo } from "node:net";
+import type { AddressInfo } from "node:net";
 import pg from "pg";
 import { createApp } from "./index.js";
 
